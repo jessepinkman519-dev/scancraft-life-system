@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScanCraft Life System Demo</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #111821;
+      --panel-2: #18222e;
+      --line: #273445;
+      --text: #e9f0f6;
+      --muted: #94a7bb;
+      --accent: #7dd3fc;
+      --accent-2: #86efac;
+      --danger: #fca5a5;
+      --warn: #fde68a;
+      --shadow: 0 20px 40px rgba(0,0,0,.35);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(125,211,252,.12), transparent 24%),
+        radial-gradient(circle at top left, rgba(134,239,172,.08), transparent 20%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 24px));
+      margin: 0 auto;
+      padding: 18px 0 80px;
+    }
+
+    .hero {
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 18px;
+      position: sticky;
+      top: 10px;
+      backdrop-filter: blur(8px);
+      z-index: 2;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1.04;
+      margin: 0 0 10px;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 850px;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.6fr .9fr;
+      gap: 14px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .stat, .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .stat {
+      padding: 16px;
+      min-height: 96px;
+    }
+
+    .stat .label {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 8px;
+    }
+
+    .stat .value {
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .hero-side {
+      padding: 16px;
+    }
+
+    .hero-side h3,
+    .panel h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+
+    .quote {
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .button-row,
+    .mini-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button, .tab {
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 16px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: .18s ease;
+    }
+
+    button:hover, .tab:hover { transform: translateY(-1px); }
+    button.primary { background: linear-gradient(180deg, rgba(125,211,252,.16), rgba(125,211,252,.08)); border-color: rgba(125,211,252,.35); }
+    button.good { background: linear-gradient(180deg, rgba(134,239,172,.16), rgba(134,239,172,.08)); border-color: rgba(134,239,172,.35); }
+    button.warn { background: linear-gradient(180deg, rgba(253,230,138,.16), rgba(253,230,138,.08)); border-color: rgba(253,230,138,.35); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .tab.active { outline: 2px solid rgba(125,211,252,.45); background: rgba(125,211,252,.08); }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 16px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel {
+      padding: 18px;
+    }
+
+    .panel p {
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .field, .check, .list-item {
+      background: rgba(255,255,255,.02);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .field + .field, .check + .check, .list-item + .list-item { margin-top: 10px; }
+
+    .field label, .section-label {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #0d141b;
+      color: var(--text);
+      padding: 12px;
+      font: inherit;
+    }
+
+    textarea { min-height: 100px; resize: vertical; }
+
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .check input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #7dd3fc;
+      flex: 0 0 auto;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .triple { grid-template-columns: repeat(3, 1fr); }
+
+    .progress {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: #0d141b;
+      border: 1px solid var(--line);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress > div {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width .25s ease;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .list-item {
+      display: grid;
+      gap: 8px;
+    }
+
+    .list-item-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .tag {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(125,211,252,.08);
+      border: 1px solid rgba(125,211,252,.25);
+      font-size: 12px;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .muted { color: var(--muted); }
+
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    @media (max-width: 920px) {
+      .hero-grid, .grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+      .row, .triple { grid-template-columns: 1fr; }
+      .hero { position: relative; top: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="eyebrow">ScanCraft Command Center</div>
+      <h1>Life System Demo</h1>
+      <div class="sub">A daily interactive operating system built around your real rhythm: execution, balance, consistency, client movement, and clear signal. This runs locally in your browser and saves to your device automatically.</div>
+
+      <div class="hero-grid">
+        <div class="stats">
+          <div class="stat">
+            <div class="label">Today Score</div>
+            <div class="value" id="todayScore">0%</div>
+          </div>
+          <div class="stat">
+            <div class="label">No-Zero Streak</div>
+            <div class="value" id="streakValue">0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Pipeline Count</div>
+            <div class="value" id="pipelineCount">0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Energy</div>
+            <div class="value" id="energyValue">—</div>
+          </div>
+        </div>
+
+        <div class="panel hero-side">
+          <h3>Operator Lock</h3>
+          <div class="quote">You do not need to do everything today. You need to do the right thing today. One real-world move. One clean follow-through. No zero days.</div>
+          <div class="button-row">
+            <button class="primary" id="saveAllBtn">Save Today</button>
+            <button class="good" id="exportBtn">Export Backup</button>
+            <button class="warn" id="resetBtn">Reset Demo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="dashboard">Dashboard</button>
+      <button class="tab" data-tab="daily">Daily Command</button>
+      <button class="tab" data-tab="pipeline">Pipeline</button>
+      <button class="tab" data-tab="weekly">Weekly Review</button>
+      <button class="tab" data-tab="pulse">Pulse / Observer</button>
+    </div>
+
+    <section class="view active" id="dashboard">
+      <div class="grid">
+        <div class="stack">
+          <div class="panel">
+            <h3>Mission of the Day</h3>
+            <div class="field">
+              <label for="topMove">Top Move</label>
+              <input id="topMove" placeholder="Example: Follow up with Gemini Lounge and show Pulse angle" />
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="businessContact">Business Contact</label>
+                <input id="businessContact" placeholder="Who are you moving today?" />
+              </div>
+              <div class="field">
+                <label for="energy">Energy Level (1–10)</label>
+                <select id="energy">
+                  <option value="">Select</option>
+                  <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+                  <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="notes">Operator Notes</label>
+              <textarea id="notes" placeholder="Clear signal. Friction. Insight. Plan."></textarea>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Execution Progress</h3>
+            <div class="progress"><div id="progressBar"></div></div>
+            <div class="footer-note">Your score updates from the checklist and daily structure below.</div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="panel">
+            <h3>Non-Negotiables</h3>
+            <div class="check"><input type="checkbox" class="daily-check" id="checkAnchor"><label for="checkAnchor">Morning anchor completed</label></div>
+            <div class="check"><input type="checkbox" class="daily-check" id="checkMove"><label for="checkMove">Top move identified</label></div>
+            <div class="check"><input type="checkbox" class="daily-check" id="checkBusiness"><label for="checkBusiness">1 real business action taken</label></div>
+            <div class="check"><input type="checkbox" class="daily-check" id="checkImprove"><label for="checkImprove">1 system improvement made</label></div>
+            <div class="check"><input type="checkbox" class="daily-check" id="checkReflect"><label for="checkReflect">End-of-day reflection done</label></div>
+          </div>
+
+          <div class="panel">
+            <h3>Daily Alignment</h3>
+            <p><strong>Rule:</strong> Execution &gt; perfection.</p>
+            <p><strong>Win Condition:</strong> One real-world move, one layer of order, one grounded close to the day.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="daily">
+      <div class="grid">
+        <div class="panel">
+          <h3>Daily Command Page</h3>
+          <div class="field">
+            <label for="followUps">Follow-Ups</label>
+            <textarea id="followUps" placeholder="Who needs a message, call, or revisit?"></textarea>
+          </div>
+          <div class="field">
+            <label for="systemImprove">System Improvement</label>
+            <textarea id="systemImprove" placeholder="Small refinement to page, pitch, tracker, workflow, or personal system"></textarea>
+          </div>
+          <div class="field">
+            <label for="tomorrowPrep">Tomorrow Setup</label>
+            <textarea id="tomorrowPrep" placeholder="Leave tomorrow cleaner than you found it"></textarea>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="panel">
+            <h3>Routine Blocks</h3>
+            <div class="check"><input type="checkbox" class="daily-check" id="checkMorning"><label for="checkMorning">Morning: hydrate, move, stillness, target lock</label></div>
+            <div class="check"><input type="checkbox" class="daily-check" id="checkMidday"><label for="checkMidday">Midday: execution window used</label></div>
+            <div class="check"><input type="checkbox" class="daily-check" id="checkAfternoon"><label for="checkAfternoon">Afternoon: life/admin handled without drift</label></div>
+            <div class="check"><input type="checkbox" class="daily-check" id="checkEvening"><label for="checkEvening">Evening: light intelligence mode only</label></div>
+            <div class="check"><input type="checkbox" class="daily-check" id="checkNight"><label for="checkNight">Night: clean shutdown</label></div>
+          </div>
+
+          <div class="panel">
+            <h3>Today’s Truth</h3>
+            <p id="truthText">No data yet. Start with the top move and one real-world action.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="pipeline">
+      <div class="grid">
+        <div class="panel">
+          <h3>Add Pipeline Target</h3>
+          <div class="row triple">
+            <div class="field">
+              <label for="pipeName">Business</label>
+              <input id="pipeName" placeholder="Gemini Lounge" />
+            </div>
+            <div class="field">
+              <label for="pipeStage">Stage</label>
+              <select id="pipeStage">
+                <option>Lead</option>
+                <option>Contacted</option>
+                <option>Demo Sent</option>
+                <option>Meeting Set</option>
+                <option>Proposal Sent</option>
+                <option>Closing</option>
+                <option>Won</option>
+                <option>Paused</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pipeNext">Next Move</label>
+              <input id="pipeNext" placeholder="Follow up Saturday" />
+            </div>
+          </div>
+          <div class="mini-actions">
+            <button class="primary" id="addPipelineBtn">Add Target</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Pipeline Status</h3>
+          <p>Track business movement cleanly so nothing gets lost in thought loops.</p>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:16px;">
+        <h3>Tracked Businesses</h3>
+        <div id="pipelineList" class="list"></div>
+      </div>
+    </section>
+
+    <section class="view" id="weekly">
+      <div class="grid">
+        <div class="panel">
+          <h3>Weekly Review</h3>
+          <div class="field">
+            <label for="wins">Wins</label>
+            <textarea id="wins" placeholder="What moved?"></textarea>
+          </div>
+          <div class="field">
+            <label for="losses">Losses / Friction</label>
+            <textarea id="losses" placeholder="What cost momentum?"></textarea>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Adjustment Layer</h3>
+          <div class="field">
+            <label for="worked">What Worked</label>
+            <textarea id="worked" placeholder="What should continue?"></textarea>
+          </div>
+          <div class="field">
+            <label for="adjustments">Adjustments</label>
+            <textarea id="adjustments" placeholder="What changes next week?"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="pulse">
+      <div class="grid">
+        <div class="panel">
+          <h3>ScanCraft Pulse / Observer Layer</h3>
+          <div class="field">
+            <label for="peakTime">Peak Time</label>
+            <input id="peakTime" placeholder="5PM–8PM" />
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="topAction">Top Action</label>
+              <input id="topAction" placeholder="Menu Click" />
+            </div>
+            <div class="field">
+              <label for="repeatRate">Repeat Rate</label>
+              <input id="repeatRate" placeholder="32%" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="trend">Trend</label>
+            <input id="trend" placeholder="Increasing this week" />
+          </div>
+          <div class="field">
+            <label for="pulseNotes">Observer Notes</label>
+            <textarea id="pulseNotes" placeholder="Baseline, drift, return, behavior observations"></textarea>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="panel">
+            <h3>Integration Status</h3>
+            <p><strong>Observer:</strong> hidden intelligence layer</p>
+            <p><strong>Public name:</strong> ScanCraft Pulse</p>
+            <p><strong>Status:</strong> v0.1 bridge system</p>
+          </div>
+
+          <div class="panel">
+            <h3>Why This Matters</h3>
+            <p>This is where your system starts learning from reality instead of only imagining it. Real signals. Real patterns. Real refinement.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">Local-first demo • auto-saves in browser • built as a daily interactive command center</div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'scancraft_life_system_demo_v1';
+
+    const fields = [
+      'topMove','businessContact','energy','notes','followUps','systemImprove','tomorrowPrep',
+      'wins','losses','worked','adjustments','peakTime','topAction','repeatRate','trend','pulseNotes'
+    ];
+
+    const checks = [
+      'checkAnchor','checkMove','checkBusiness','checkImprove','checkReflect',
+      'checkMorning','checkMidday','checkAfternoon','checkEvening','checkNight'
+    ];
+
+    let state = {
+      pipeline: [],
+      streak: 0
+    };
+
+    function getEl(id) { return document.getElementById(id); }
+
+    function saveState() {
+      fields.forEach(id => state[id] = getEl(id)?.value || '');
+      checks.forEach(id => state[id] = !!getEl(id)?.checked);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateUI();
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (e) {}
+
+      fields.forEach(id => {
+        if (getEl(id) && state[id] !== undefined) getEl(id).value = state[id];
+      });
+      checks.forEach(id => {
+        if (getEl(id)) getEl(id).checked = !!state[id];
+      });
+      renderPipeline();
+      updateUI();
+    }
+
+    function completionScore() {
+      const total = checks.length;
+      const done = checks.filter(id => !!state[id]).length;
+      return Math.round((done / total) * 100);
+    }
+
+    function updateUI() {
+      const score = completionScore();
+      getEl('todayScore').textContent = score + '%';
+      getEl('progressBar').style.width = score + '%';
+      getEl('pipelineCount').textContent = state.pipeline.length;
+      getEl('energyValue').textContent = state.energy || '—';
+      getEl('streakValue').textContent = state.streak || 0;
+
+      const topMove = state.topMove?.trim();
+      const businessAction = state.checkBusiness;
+      const systemImprove = state.checkImprove;
+
+      let truth = 'No data yet. Start with the top move and one real-world action.';
+      if (topMove && !businessAction) truth = 'Clear move identified. Now convert it into a real-world action.';
+      if (topMove && businessAction && !systemImprove) truth = 'Good. You moved reality. Add one small improvement and lock the day.';
+      if (score >= 70) truth = 'Strong day. Do not overwork it. Save, reflect, and set tomorrow clean.';
+      if (score === 100) truth = 'Complete day. This is what controlled momentum looks like.';
+      getEl('truthText').textContent = truth;
+    }
+
+    function renderPipeline() {
+      const wrap = getEl('pipelineList');
+      wrap.innerHTML = '';
+      if (!state.pipeline.length) {
+        wrap.innerHTML = '<div class="list-item"><div class="muted">No businesses added yet. Add your first target above.</div></div>';
+        return;
+      }
+
+      state.pipeline.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `
+          <div class="list-item-top">
+            <strong>${escapeHtml(item.name)}</strong>
+            <span class="tag">${escapeHtml(item.stage)}</span>
+          </div>
+          <div class="muted">Next move: ${escapeHtml(item.next)}</div>
+          <div class="mini-actions">
+            <button data-remove="${index}">Remove</button>
+          </div>
+        `;
+        wrap.appendChild(div);
+      });
+
+      wrap.querySelectorAll('[data-remove]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.pipeline.splice(Number(btn.dataset.remove), 1);
+          saveState();
+          renderPipeline();
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        tab.classList.add('active');
+        getEl(tab.dataset.tab).classList.add('active');
+      });
+    });
+
+    [...fields, ...checks].forEach(id => {
+      const el = getEl(id);
+      if (!el) return;
+      el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', saveState);
+    });
+
+    getEl('addPipelineBtn').addEventListener('click', () => {
+      const name = getEl('pipeName').value.trim();
+      const stage = getEl('pipeStage').value;
+      const next = getEl('pipeNext').value.trim();
+      if (!name) return;
+      state.pipeline.push({ name, stage, next: next || 'No next move set' });
+      getEl('pipeName').value = '';
+      getEl('pipeNext').value = '';
+      saveState();
+      renderPipeline();
+    });
+
+    getEl('saveAllBtn').addEventListener('click', () => {
+      const score = completionScore();
+      if (score > 0) state.streak = Math.max(state.streak || 0, 0) + 1;
+      saveState();
+      alert('Saved locally to your browser.');
+    });
+
+    getEl('exportBtn').addEventListener('click', () => {
+      saveState();
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'scancraft-life-system-backup.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    getEl('resetBtn').addEventListener('click', () => {
+      if (!confirm('Reset the whole demo? This clears the local saved state in your browser.')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    });
+
+    loadState();
+  </script>
+</body>
+</html>
